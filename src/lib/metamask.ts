@@ -4,6 +4,7 @@ type EthereumProvider = {
 
 export async function connectWallet(): Promise<string | null> {
   const eth = (window as any).ethereum as EthereumProvider | undefined
+  console.log('[metamask.ts] window.ethereum exists:', !!eth)
   if (!eth) return null
   try {
     const accounts = await eth.request({ method: 'eth_requestAccounts' })

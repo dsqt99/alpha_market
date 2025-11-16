@@ -1,0 +1,35 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_PAYMENT_RECEIVER: ${VITE_PAYMENT_RECEIVER}
+        VITE_CHAIN_ID_HEX: ${VITE_CHAIN_ID_HEX}
+        VITE_TREASURY_ADDRESS: ${VITE_TREASURY_ADDRESS}
+        VITE_USDC_ADDRESS: ${VITE_USDC_ADDRESS}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    environment:
+      - PORT=4242
+      # - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+    ports:
+      - "4242:4242"
+    restart: unless-stopped
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    restart: always
+    command: http frontend:5173 --domain=generous-baboon-wrongly.ngrok-free.app
+    environment:
+      - NGROK_AUTHTOKEN=2w1a8jtil6joe5KLIRzc6MGIkT2_9W9W4Q7KXWx429yx6Kk3

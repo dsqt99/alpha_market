@@ -1,12 +1,16 @@
-# Minimal Node server for Stripe checkout
 FROM node:20-alpine
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci --only=production
+# Install production dependencies only
+COPY package*.json ./
+RUN npm ci --omit=dev
 
+# Copy server code
 COPY server ./server
 
+# Runtime environment
 ENV PORT=4242
 EXPOSE 4242
+
+# STRIPE_SECRET_KEY must be provided at runtime
 CMD ["node", "server/index.mjs"]

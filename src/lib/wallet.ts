@@ -8,14 +8,26 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 export function getEthereum(): any {
   const eth = (window as any).ethereum
   if (!eth) throw new Error('MetaMask chưa được cài đặt')
+  const providers = (eth as any).providers
+  if (Array.isArray(providers) && providers.length > 0) {
+    const mm = providers.find((p: any) => p && p.isMetaMask)
+    return mm || providers[0]
+  }
   return eth
 }
 
 export async function connectWallet(): Promise<string> {
   const eth = getEthereum()
-  const accounts: string[] = await eth.request({ method: 'eth_requestAccounts' })
-  if (!accounts?.length) throw new Error('Không lấy được tài khoản ví')
-  return accounts[0]
+  try {
+    const accounts: string[] = await eth.request({ method: 'eth_requestAccounts' })
+    if (!accounts?.length) throw new Error('Không lấy được tài khoản ví')
+    return accounts[0]
+  } catch (e: any) {
+    const code = e?.code
+    if (code === -32002) throw new Error('Yêu cầu kết nối đang chờ trong MetaMask. Mở extension để tiếp tục.')
+    if (code === 4001) throw new Error('Bạn đã từ chối kết nối ví')
+    throw new Error(e?.message || 'Kết nối MetaMask thất bại')
+  }
 }
 
 export async function switchChain(targetChainIdHex: ChainHex): Promise<void> {
